@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "frontend-design",
+      "repo": "anthropics/skills",
+      "path": "skills/frontend-design",
+      "license": "Apache-2.0",
+      "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
+      "tags": ["design", "frontend"]
+    },
+    {
+      "name": "impeccable",
+      "repo": "pbakaus/impeccable",
+      "path": ".agents/skills/impeccable",
+      "license": "Apache-2.0",
+      "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
+      "tags": ["design", "frontend", "ui"]
+    },
+    {
+      "name": "make-interfaces-feel-better",
+      "repo": "jakubkrehel/make-interfaces-feel-better",
+      "path": "skills/make-interfaces-feel-better",
+      "license": "MIT",
+      "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
+      "tags": ["design", "frontend", "ui", "animation"]
+    },
+    {
+      "name": "mcp-builder",
+      "repo": "anthropics/skills",
+      "path": "skills/mcp-builder",
+      "license": "Apache-2.0",
+      "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
+      "tags": ["mcp", "development"]
+    },
+    {
+      "name": "pdf",
+      "repo": "anthropics/skills",
+      "path": "skills/pdf",
+      "license": "Apache-2.0",
+      "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
+      "tags": ["documents", "pdf"]
+    },
+    {
+      "name": "skill-creator",
+      "repo": "anthropics/skills",
+      "path": "skills/skill-creator",
+      "license": "Apache-2.0",
+      "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
+      "tags": ["skills", "authoring"]
+    },
+    {
+      "name": "systematic-debugging",
+      "repo": "obra/superpowers",
+      "path": "skills/systematic-debugging",
+      "license": "MIT",
+      "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
+      "tags": ["debugging", "development"]
+    },
+    {
+      "name": "test-driven-development",
+      "repo": "obra/superpowers",
+      "path": "skills/test-driven-development",
+      "license": "MIT",
+      "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
+      "tags": ["testing", "development"]
+    },
+    {
+      "name": "webapp-testing",
+      "repo": "anthropics/skills",
+      "path": "skills/webapp-testing",
+      "license": "Apache-2.0",
+      "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
+      "tags": ["testing", "frontend", "playwright"]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+# Keeps every index entry at its upstream's latest version (tools/bump.py): daily, by hand, and when
+# index.json or the tools change on main (so a merged new entry is pinned at once). A changed index is
+# committed to main as one commit per batch, with the report in the run's summary. An entry whose
+# upstream breaks stays where it was and the report says why; an entry GitHub could not be asked
+# about fails the run after the commit, so the rest still moves.
+name: Bump
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [index.json, tools/**, .github/workflows/bump.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tests
+        run: python3 -m unittest discover -s tests
+      - name: Validate the index
+        run: python3 tools/validate.py
+      - name: Bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 tools/bump.py --write --report "$RUNNER_TEMP/report.md"
+          --message "$RUNNER_TEMP/message.txt" --errors "$RUNNER_TEMP/errors.txt"
+      - name: Report
+        if: always()
+        run: cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: Commit
+        run: |
+          if git diff --quiet -- index.json; then
+            echo "Nothing moved."
+            exit 0
+          fi
+          python3 tools/validate.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.json
+          git commit -q -F "$RUNNER_TEMP/message.txt"
+          git push
+      - name: Entries GitHub could not be asked about
+        run: |
+          if [ -s "$RUNNER_TEMP/errors.txt" ]; then cat "$RUNNER_TEMP/errors.txt"; exit 1; fi

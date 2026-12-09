@@ -1,0 +1,28 @@
+# Pull requests: the tools' tests, the index against its schema and rules, and every entry the pull
+# request adds (one without a commit yet) checked against its upstream, as the bump workflow will.
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tests
+        run: python3 -m unittest discover -s tests
+      - name: Validate the index
+        run: python3 tools/validate.py
+      - name: New entries resolve upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          python3 tools/bump.py --only-new --strict --report "$RUNNER_TEMP/report.md" || status=$?
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          exit "$status"

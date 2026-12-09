@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Giamme/forge-skills/main/schema/index.schema.json",
+  "title": "forge-skills index",
+  "description": "Skills that live in their own upstream repositories, each pinned to one commit. A contributor writes name, repo, path, license, harnesses and tags (and ref or homepage when needed); the bump workflow writes description, version, commit, updated and files.",
+  "type": "object",
+  "required": ["version", "skills"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1, "description": "The format version; forge reads version 1."},
+    "skills": {"type": "array", "items": {"$ref": "#/$defs/skill"}, "description": "Sorted by name."}
+  },
+  "$defs": {
+    "skill": {
+      "type": "object",
+      "required": ["name", "repo", "path", "license", "harnesses", "tags"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+          "description": "The skill's name: the folder it installs as, and the name in its SKILL.md frontmatter."
+        },
+        "description": {
+          "type": ["string", "null"], "maxLength": 1024,
+          "description": "From the SKILL.md frontmatter at the pinned commit (written by the bump workflow)."
+        },
+        "repo": {
+          "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+          "description": "The upstream GitHub repository, owner/name."
+        },
+        "path": {
+          "type": "string", "minLength": 1, "maxLength": 300,
+          "description": "The skill's folder inside the repository (the one holding SKILL.md), or . for the repository's root."
+        },
+        "ref": {
+          "type": "string", "pattern": "^[A-Za-z0-9._/-]{1,200}$",
+          "description": "A branch to follow. Without it the index follows the latest release, or the default branch when the repository has none."
+        },
+        "homepage": {"type": "string", "pattern": "^https://", "maxLength": 300},
+        "license": {
+          "type": "string", "pattern": "^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$",
+          "description": "The skill's license, as an SPDX expression."
+        },
+        "harnesses": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"enum": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"]},
+          "description": "The agent CLIs the skill is known to work on; forge installs it for these by default."
+        },
+        "tags": {
+          "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"}
+        },
+        "version": {
+          "type": ["string", "null"], "maxLength": 64,
+          "description": "The skill's version at the pinned commit: its frontmatter version, else the release tag, else null."
+        },
+        "commit": {
+          "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$",
+          "description": "The pinned commit; null until the bump workflow pins a new entry. forge installs only from it."
+        },
+        "updated": {
+          "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The pinned commit's date."
+        },
+        "files": {
+          "type": "array", "maxItems": 500, "items": {"$ref": "#/$defs/file"},
+          "description": "Every file of the skill's folder at the pinned commit; forge checks each one it downloads against its sha1."
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "required": ["path", "size", "sha1"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string", "minLength": 1, "maxLength": 300, "description": "Relative to the skill's folder, / separated."},
+        "size": {"type": "integer", "minimum": 0},
+        "sha1": {"type": "string", "pattern": "^[0-9a-f]{40}$", "description": "git's blob id of the file."},
+        "exec": {"const": true, "description": "The file is executable upstream (mode 100755)."}
+      }
+    }
+  }
+}
