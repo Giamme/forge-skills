@@ -3,11 +3,30 @@
   "skills": [
     {
       "name": "changelogger",
+      "description": "Use when committing work in a repository that has a .changelog/ folder, or when the user wants to keep a changelog, log a change, write or polish release notes, see what changed since the last release, decide how to version (SemVer, hotfixes, build numbers, custom formats) or bump version numbers, cut, tag or publish a release, backfill a changelog from git history, set up per-commit changelog entries, or give end users a \"What's new\" page. Keeps one fragment per user-visible change in .changelog/unreleased/, derives drafts for commits that lack one, bumps every version file together, and compiles fragments into CHANGELOG.md plus structured JSON at release time. Use it even when the user only says \"commit this\", \"ship it\", \"release\", \"bump the version\" or \"what's new\" in a repo that uses it. Not for general git history questions with no changelog, versioning or release intent.",
       "repo": "Giamme/changelogger",
       "path": "skills/changelogger",
       "license": "MIT",
       "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
-      "tags": ["changelog", "release", "versioning"]
+      "tags": ["changelog", "release", "versioning"],
+      "version": null,
+      "commit": "98249bb7bd13b38a1831b7b31aaed2bcf341cbbd",
+      "updated": "2026-10-15",
+      "files": [
+        {"path": "SKILL.md", "size": 13107, "sha1": "efd78a1fb49ffbd515a3756f2f7e52144f24700d"},
+        {"path": "agents/openai.yaml", "size": 227, "sha1": "03eb245755dd49ed5d496c6aa1e384a6ddd2b1e7"},
+        {"path": "assets/github/changelog-check.yml", "size": 538, "sha1": "dfd9bd5a62a8cbe1d6908b00381901a09b04c6c8"},
+        {"path": "assets/github/release-on-merge.yml", "size": 1305, "sha1": "6a261033d13daa02b4b415202d7837113b6f693c"},
+        {"path": "evals/evals.json", "size": 8418, "sha1": "6de0789cef4e047ebb259e7733997cc8b869780e"},
+        {"path": "evals/fixtures/make_fixture.sh", "size": 14206, "sha1": "1f3924591fbd70cfc0d446c75ea5a42f2af9de4e", "exec": true},
+        {"path": "references/adopting.md", "size": 6610, "sha1": "fa8e13845c986d58c770ac4308f746b44e7170ed"},
+        {"path": "references/automation.md", "size": 4902, "sha1": "7bd54ff64aca064dcfbffff5d6a17febbc491453"},
+        {"path": "references/fragments.md", "size": 5192, "sha1": "1dbe8f3cfde6d74f20a5a798f3026eab5f3cd007"},
+        {"path": "references/versioning.md", "size": 9222, "sha1": "9e5708a482c30da123a029444aeb7683078233ec"},
+        {"path": "references/whats-new.md", "size": 4909, "sha1": "69703e9543cf46a5490da9f3d25f86bdd2269837"},
+        {"path": "scripts/changelogger.py", "size": 91748, "sha1": "35dedb90bccbdc53f9f280b704cbe25194c81608", "exec": true},
+        {"path": "scripts/claude_hook.py", "size": 3797, "sha1": "4d42336b8d471aa77be6269b15342383d5e75981", "exec": true}
+      ]
     },
     {
       "name": "frontend-design",
