@@ -238,14 +238,14 @@
       "license": "MIT",
       "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
       "tags": ["debugging", "development"],
-      "version": "v7.0.2",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
-      "updated": "2026-11-03",
+      "version": "v7.1.0",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "updated": "2026-12-12",
       "files": [
-        {"path": "SKILL.md", "size": 9530, "sha1": "62fc752aaef59a8bbed5d305f4cadc60f8ae07ed"},
+        {"path": "SKILL.md", "size": 9536, "sha1": "49ac00f03e8d6cd4e5bcc231baab562530e0841d"},
         {"path": "condition-based-waiting-example.ts", "size": 5054, "sha1": "703a06b653160d060bbf46ab5c6e0cd7446bd592"},
-        {"path": "condition-based-waiting.md", "size": 3516, "sha1": "70994f777c586f7d4c43033aac34c7cf0da6688b"},
-        {"path": "defense-in-depth.md", "size": 3650, "sha1": "e2483354dc2b62478a2624e34ca18bc0efe887b2"},
+        {"path": "condition-based-waiting.md", "size": 3522, "sha1": "8f08dfe34600651e502bf09e0546f987c6f250f9"},
+        {"path": "defense-in-depth.md", "size": 3828, "sha1": "3505fb0df769b4ae1a6b52687a4f04dfaefabb3e"},
         {"path": "find-polluter.sh", "size": 1986, "sha1": "985f5d08ccf8a3f2d40739cfcaf4413bb24bf1cb", "exec": true},
         {"path": "root-cause-tracing.md", "size": 5321, "sha1": "0e72e8f9566b7ef85e814633d1feacad9d0c5868"}
       ]
