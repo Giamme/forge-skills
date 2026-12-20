@@ -11,7 +11,7 @@
       "license": "MIT",
       "tags": ["git", "branches", "example"],
       "version": "0.1.0",
-      "commit": "7247c1de6e65cc4f3833d44d33301d892c3ee7a5",
+      "commit": "5e150d5d80d52051b75cf0b10fda54c9ba4ce0a5",
       "updated": "2026-12-20",
       "permissions": {"programs": ["git"], "runs": "read"},
       "changes": []
@@ -26,7 +26,7 @@
       "license": "MIT",
       "tags": ["git", "tags", "release", "example"],
       "version": "0.1.0",
-      "commit": "7247c1de6e65cc4f3833d44d33301d892c3ee7a5",
+      "commit": "5e150d5d80d52051b75cf0b10fda54c9ba4ce0a5",
       "updated": "2026-12-20",
       "permissions": {"programs": ["git"], "runs": "read"},
       "changes": ["tag"]
