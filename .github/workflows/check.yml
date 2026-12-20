@@ -1,5 +1,6 @@
-# Pull requests: the tools' tests, the index against its schema and rules, and every entry the pull
-# request adds (one without a commit yet) checked against its upstream, as the bump workflow will.
+# Pull requests: the tools' tests, both indexes (skills, extensions) against their schemas and rules,
+# and every entry the pull request adds (one without a commit yet) checked against its upstream, as the
+# bump workflow will.
 name: Check
 
 on:
@@ -18,6 +19,8 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: Validate the index
         run: python3 tools/validate.py
+      - name: Validate the extensions index
+        run: python3 tools/extensions.py validate
       - name: New entries resolve upstream
         env:
           GH_TOKEN: ${{ github.token }}
@@ -25,4 +28,12 @@ jobs:
           status=0
           python3 tools/bump.py --only-new --strict --report "$RUNNER_TEMP/report.md" || status=$?
           cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          exit "$status"
+      - name: New extensions resolve upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          python3 tools/extensions.py bump --only-new --strict --report "$RUNNER_TEMP/ext-report.md" || status=$?
+          cat "$RUNNER_TEMP/ext-report.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           exit "$status"

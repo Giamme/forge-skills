@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Giamme/forge-skills/main/schema/extensions.schema.json",
+  "title": "forge dashboard extensions index",
+  "description": "Extensions of forge's dashboard app that live in their own repositories, each pinned to one commit. A contributor writes id, repo, path, license and tags (and ref or homepage when needed); the bump workflow writes name, about, version, commit, updated, permissions and changes from the extension's forge-extension.json at that commit.",
+  "type": "object",
+  "required": ["version", "extensions"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1, "description": "The format version; the app reads version 1."},
+    "extensions": {"type": "array", "items": {"$ref": "#/$defs/extension"}, "description": "Sorted by id."}
+  },
+  "$defs": {
+    "extension": {
+      "type": "object",
+      "required": ["id", "repo", "path", "license", "tags"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "description": "The extension's id, as its forge-extension.json gives it: the folder it installs as."
+        },
+        "name": {"type": ["string", "null"], "maxLength": 80, "description": "From the manifest (written by the bump workflow)."},
+        "about": {"type": ["string", "null"], "maxLength": 500, "description": "From the manifest (written by the bump workflow)."},
+        "repo": {
+          "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+          "description": "The GitHub repository, owner/name."
+        },
+        "path": {
+          "type": "string", "minLength": 1, "maxLength": 300,
+          "description": "The extension's folder inside the repository (the one holding forge-extension.json), or . for the root."
+        },
+        "ref": {
+          "type": "string", "pattern": "^[A-Za-z0-9._/-]{1,200}$",
+          "description": "A branch to follow. Without it the index follows the latest release, or the default branch when the repository has none."
+        },
+        "homepage": {"type": "string", "pattern": "^https://", "maxLength": 300},
+        "license": {
+          "type": "string", "pattern": "^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$",
+          "description": "The extension's license, as an SPDX expression."
+        },
+        "tags": {
+          "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"}
+        },
+        "version": {"type": ["string", "null"], "maxLength": 64, "description": "The manifest's version, else the release tag, else null."},
+        "commit": {
+          "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$",
+          "description": "The pinned commit; null until the bump workflow pins a new entry. The app installs only from it."
+        },
+        "updated": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "The pinned commit's date."},
+        "permissions": {"type": "object", "description": "The manifest's permissions at the pinned commit, as written there."},
+        "changes": {
+          "type": "array", "items": {"type": "string", "maxLength": 64},
+          "description": "The manifest's actions marked as changing something; the app asks before each."
+        }
+      }
+    }
+  }
+}

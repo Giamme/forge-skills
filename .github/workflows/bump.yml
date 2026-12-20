@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [index.json, tools/**, .github/workflows/bump.yml]
+    paths: [index.json, extensions.json, tools/**, .github/workflows/bump.yml]
 
 permissions:
   contents: write
@@ -36,21 +36,32 @@ jobs:
         run: >-
           python3 tools/bump.py --write --report "$RUNNER_TEMP/report.md"
           --message "$RUNNER_TEMP/message.txt" --errors "$RUNNER_TEMP/errors.txt"
+      - name: Bump the extensions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 tools/extensions.py bump --write --report "$RUNNER_TEMP/ext-report.md"
+          --message "$RUNNER_TEMP/ext-message.txt" --errors "$RUNNER_TEMP/ext-errors.txt"
       - name: Report
         if: always()
-        run: cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+        run: cat "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/ext-report.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - name: Commit
         run: |
-          if git diff --quiet -- index.json; then
+          if git diff --quiet -- index.json extensions.json; then
             echo "Nothing moved."
             exit 0
           fi
           python3 tools/validate.py
+          python3 tools/extensions.py validate
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.json
-          git commit -q -F "$RUNNER_TEMP/message.txt"
+          git add index.json extensions.json
+          cat "$RUNNER_TEMP/message.txt" "$RUNNER_TEMP/ext-message.txt" 2>/dev/null > "$RUNNER_TEMP/commit.txt" || true
+          [ -s "$RUNNER_TEMP/commit.txt" ] || echo "chore: bump the indexes" > "$RUNNER_TEMP/commit.txt"
+          git commit -q -F "$RUNNER_TEMP/commit.txt"
           git push
       - name: Entries GitHub could not be asked about
         run: |
-          if [ -s "$RUNNER_TEMP/errors.txt" ]; then cat "$RUNNER_TEMP/errors.txt"; exit 1; fi
+          if [ -s "$RUNNER_TEMP/errors.txt" ] || [ -s "$RUNNER_TEMP/ext-errors.txt" ]; then
+            cat "$RUNNER_TEMP/errors.txt" "$RUNNER_TEMP/ext-errors.txt" 2>/dev/null; exit 1
+          fi
