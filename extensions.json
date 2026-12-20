@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "extensions": [
+    {
+      "id": "branches",
+      "name": "Branches",
+      "about": "The picked project's branches, the newest first, with their last commit.",
+      "repo": "Giamme/forge",
+      "path": "dash/skills/forge-extension/examples/branches",
+      "ref": "extensions",
+      "license": "MIT",
+      "tags": ["git", "branches", "example"],
+      "version": "0.1.0",
+      "commit": "7247c1de6e65cc4f3833d44d33301d892c3ee7a5",
+      "updated": "2026-12-20",
+      "permissions": {"programs": ["git"], "runs": "read"},
+      "changes": []
+    },
+    {
+      "id": "tagger",
+      "name": "Tagger",
+      "about": "Tags a recent commit of the picked project with a version, after the person confirms the command.",
+      "repo": "Giamme/forge",
+      "path": "dash/skills/forge-extension/examples/tagger",
+      "ref": "extensions",
+      "license": "MIT",
+      "tags": ["git", "tags", "release", "example"],
+      "version": "0.1.0",
+      "commit": "7247c1de6e65cc4f3833d44d33301d892c3ee7a5",
+      "updated": "2026-12-20",
+      "permissions": {"programs": ["git"], "runs": "read"},
+      "changes": ["tag"]
+    }
+  ]
+}

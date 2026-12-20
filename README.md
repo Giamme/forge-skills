@@ -52,6 +52,25 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). In short: add an entry with the contribu
 `python3 tools/validate.py`, and open a pull request; its check resolves the new entry upstream, and
 the workflow pins it once it is merged.
 
+## Dashboard extensions
+
+`extensions.json` lists extensions of forge's dashboard app (`forge dash`) the same way: each lives in
+its own repository and is pinned to one commit ([schema](schema/extensions.schema.json)). The app's
+Extensions panel lists them under "From the index"; an install fetches that commit and shows the
+extension's card, what it may read, run and change, before anything of it runs.
+
+```bash
+forge dash ext add owner/repo@ref --path folder   # any extension, from its repository
+forge dash ext update                              # to the commit its ref names now
+```
+
+A contributor writes `id` (the manifest's), `repo`, `path`, `license` and `tags` (and `ref` or
+`homepage`); the bump workflow writes `name`, `about`, `version`, `commit`, `updated`, `permissions`
+and `changes` (the actions that change something) from the extension's `forge-extension.json` at the
+pinned commit, after checking it is version 1 of the format with that id, holds no link or
+submodule and fits the app's limits. Check it with `python3 tools/extensions.py validate --fix` and
+`python3 tools/extensions.py bump --only ID` before a pull request.
+
 ## License
 
 The index format, tools and documentation here are MIT licensed ([LICENSE](LICENSE)). Each skill keeps
