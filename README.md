@@ -65,11 +65,24 @@ forge dash ext update                              # to the commit its ref names
 ```
 
 A contributor writes `id` (the manifest's), `repo`, `path`, `license` and `tags` (and `ref` or
-`homepage`); the bump workflow writes `name`, `about`, `version`, `commit`, `updated`, `permissions`
-and `changes` (the actions that change something) from the extension's `forge-extension.json` at the
-pinned commit, after checking it is version 1 of the format with that id, holds no link or
-submodule and fits the app's limits. Check it with `python3 tools/extensions.py validate --fix` and
-`python3 tools/extensions.py bump --only ID` before a pull request.
+`homepage`). The bump workflow writes the rest from the extension's `forge-extension.json` at the
+pinned commit, which is what the app shows before an install:
+
+| Field | Meaning |
+|---|---|
+| `name`, `about`, `version` | as the manifest gives them |
+| `commit`, `updated`, `tree` | the pinned commit, its date, and the folder's git id there |
+| `permissions`, `capabilities`, `changes` | what it may read, run and reach, and the actions that change something |
+| `tools` | how many tools it has for AIs |
+| `models` | each model it runs on the user's computer: its `license`, its `size` in bytes and the `hosts` it is fetched from, once the user asks for it |
+| `local` | each program of the user's computer it talks to, such as Ollama, with its `port` |
+
+An entry is pinned only when its extension passes the check: version 1 of the format with that id, no
+link or submodule, within the app's limits, and each model with a license and, for every file the app
+would fetch, an https address, a size and a SHA-256. It moves only when something in the extension's
+folder changed, so an entry may follow a busy branch without looking new every day.
+
+[CONTRIBUTING.md](CONTRIBUTING.md#adding-a-dashboard-extension) says how to add one.
 
 ## License
 

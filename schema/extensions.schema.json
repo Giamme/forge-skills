@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Giamme/forge-skills/main/schema/extensions.schema.json",
   "title": "forge dashboard extensions index",
-  "description": "Extensions of forge's dashboard app that live in their own repositories, each pinned to one commit. A contributor writes id, repo, path, license and tags (and ref or homepage when needed); the bump workflow writes name, about, version, commit, updated, permissions and changes from the extension's forge-extension.json at that commit.",
+  "description": "Extensions of forge's dashboard app that live in their own repositories, each pinned to one commit. A contributor writes id, repo, path, license and tags (and ref or homepage when needed); the bump workflow writes the rest from the extension's forge-extension.json at that commit.",
   "type": "object",
   "required": ["version", "extensions"],
   "additionalProperties": false,
@@ -48,12 +48,60 @@
           "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$",
           "description": "The pinned commit; null until the bump workflow pins a new entry. The app installs only from it."
         },
+        "tree": {
+          "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$",
+          "description": "The folder's git id at the pinned commit. The entry moves when it is another one, not with every commit of the repository."
+        },
         "updated": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "The pinned commit's date."},
         "permissions": {"type": "object", "description": "The manifest's permissions at the pinned commit, as written there."},
+        "capabilities": {
+          "type": "array", "maxItems": 32, "items": {"type": "string", "maxLength": 64},
+          "description": "What its pages may do beyond a plain page, as the manifest names it: sound, workers, files of its own."
+        },
         "changes": {
           "type": "array", "items": {"type": "string", "maxLength": 64},
           "description": "The manifest's actions marked as changing something; the app asks before each."
+        },
+        "tools": {"type": "integer", "minimum": 0, "description": "How many tools it has for AIs."},
+        "models": {
+          "type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/model"},
+          "description": "The models it runs on the user's computer. None is fetched before the user asks for it in the app."
+        },
+        "local": {
+          "type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/program"},
+          "description": "The programs of the user's computer it talks to while they run."
         }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": ["id", "title", "license", "size", "hosts"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 60},
+        "about": {"type": "string", "maxLength": 300},
+        "license": {"type": "string", "minLength": 1, "maxLength": 80, "description": "The model's own license, as the manifest names it."},
+        "size": {"type": "integer", "minimum": 0, "description": "The bytes the app fetches for it; 0 when it ships in the folder."},
+        "hosts": {
+          "type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 253},
+          "description": "Where they come from."
+        },
+        "home": {"type": "string", "pattern": "^https://", "maxLength": 300, "description": "The page about the model."},
+        "needs": {"type": "array", "maxItems": 1, "items": {"enum": ["gpu"]}, "description": "gpu: it runs only on a graphics card."},
+        "memory": {"type": "integer", "minimum": 1, "description": "The memory it takes while it runs, in megabytes."}
+      }
+    },
+    "program": {
+      "type": "object",
+      "required": ["id", "title", "port", "optional"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 40},
+        "about": {"type": "string", "maxLength": 300, "description": "What the extension uses it for."},
+        "port": {"type": "integer", "minimum": 1024, "description": "The port it listens on where nobody changed it."},
+        "optional": {"type": "boolean", "description": "The extension is useful without it."}
       }
     }
   }

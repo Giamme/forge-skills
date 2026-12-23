@@ -49,6 +49,36 @@ one entry in `index.json` and a pull request.
 3. Open a pull request. Its check runs the same steps on GitHub. Once it is merged, the bump workflow
    pins the entry to a commit and lists its files.
 
+## Adding a dashboard extension
+
+`extensions.json` takes extensions of forge's dashboard app (`forge dash`): a folder of a public GitHub
+repository with a `forge-extension.json` that `forge dash ext check FOLDER` finds nothing wrong with, under
+an open license.
+
+1. Add the entry, with these fields and no other (`"ref": "branch"` follows a branch, `"homepage"` names a
+   page about it):
+
+   ```json
+   {
+     "id": "my-extension",
+     "repo": "owner/repository",
+     "path": "extensions/my-extension",
+     "license": "MIT",
+     "tags": ["testing"]
+   }
+   ```
+
+   `license` is the extension's own. A model it brings has another one, named in the manifest and shown
+   beside its size.
+
+2. Check it, then open a pull request:
+
+   ```bash
+   python3 tools/extensions.py validate --fix             # sorts and formats; then checks
+   python3 tools/extensions.py bump --only my-extension   # resolves it upstream; writes nothing without --write
+   python3 -m unittest discover -s tests
+   ```
+
 ## Changing or removing an entry
 
 Change `repo`, `path`, `ref`, `license`, `harnesses`, `tags` or `homepage` by hand; when the skill moved,
@@ -63,5 +93,6 @@ remove`.
 | `tools/skillmeta.py` | the index format, the schema check, the frontmatter parser (the YAML subset skills use, as forge reads it) and git's blob id |
 | `tools/validate.py` | the index against `schema/index.schema.json` and the rules a schema cannot say |
 | `tools/bump.py` | moves entries to their upstream's newest version; see its `--help` |
+| `tools/extensions.py` | the same two for `extensions.json`: `validate` and `bump` |
 
 They use the Python standard library only (3.9 or later).

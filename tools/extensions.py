@@ -9,12 +9,15 @@ repositories, each pinned to one commit. Two commands:
 validate checks the schema (schema/extensions.schema.json), the rules a schema cannot say (unique and
 sorted ids, a safe path) and the committed format; --fix sorts and rewrites it, changing no value.
 
-bump moves every entry to the commit its ref (or the latest release, or the default branch) names
-now, after checking the extension there: its forge-extension.json is version 1 with the entry's id,
-the folder holds no link or submodule and fits the app's limits. It records the manifest's name,
-about, version, permissions and the actions that change something, for the app to show before an
-install. An entry whose upstream fails a check stays where it was. Exit 1 when --strict and an entry
-is broken, 2 when GitHub could not be asked about one.
+bump moves an entry to the commit its ref (or the latest release, or the default branch) names now,
+once the extension's folder is another one there: commits elsewhere in the repository leave it alone.
+It checks the extension first: its forge-extension.json is version 1 with the entry's id, the folder
+holds no link or submodule and fits the app's limits, and every model it brings names its license and,
+for each file the app would fetch, an https address, a size and a SHA-256. It records what the app
+shows before an install: the manifest's name, about, version, permissions and capabilities, the actions
+that change something, how many tools it has for AIs, what its models weigh, and the programs of the
+user's computer it talks to. An entry whose upstream fails a check stays where it was. Exit 1 when
+--strict and an entry is broken, 2 when GitHub could not be asked about one.
 """
 from __future__ import annotations
 
@@ -26,6 +29,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import urllib.parse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bump as skills_bump  # noqa: E402
@@ -40,8 +44,8 @@ MAX_BYTES = 32 << 20
 MANIFEST_MAX = 256 << 10
 ABOUT_MAX = 500
 ORDER = ('id', 'name', 'about', 'repo', 'path', 'ref', 'homepage', 'license', 'tags', 'version', 'commit',
-         'updated', 'permissions', 'changes')
-ID = re.compile(r'^[a-z][a-z0-9-]{1,31}$')
+         'tree', 'updated', 'permissions', 'capabilities', 'changes', 'tools', 'models', 'local')
+SHA256 = re.compile(r'^[0-9a-f]{64}$')
 
 Broken, NotFound, ApiError = skills_bump.Broken, skills_bump.NotFound, skills_bump.ApiError
 
@@ -112,10 +116,75 @@ def validate(argv) -> int:
     return 1 if found else 0
 
 
+def _https_host(url) -> str:
+    """The host an https address names, or '' for an address the app fetches nothing from."""
+    try:
+        parts = urllib.parse.urlsplit(url if isinstance(url, str) else '')
+        plain = parts.scheme == 'https' and not parts.username and parts.port in (None, 443)
+    except ValueError:
+        return ''
+    return (parts.hostname or '') if plain else ''
+
+
+def _objects(manifest: dict, key: str) -> list:
+    found = manifest.get(key) or []
+    if not isinstance(found, list) or not all(isinstance(item, dict) for item in found):
+        raise Broken(f'{MANIFEST}: {key} is a list of objects')
+    return found
+
+
+def models_of(manifest: dict, shipped: set) -> list:
+    """What a person reads of the manifest's models before an install: what each weighs, its license and
+    the hosts it comes from. Raises Broken for a model that does not say so, or whose files the app could
+    not hold to it. A file without an address ships in the folder, among `shipped`, and is not fetched."""
+    found = []
+    for model in _objects(manifest, 'models'):
+        title = model.get('title') or model.get('id')
+        if not isinstance(title, str) or not isinstance(model.get('id'), str):
+            raise Broken('a model has no id or no title')
+        license_ = model.get('license')
+        if not isinstance(license_, str) or not license_.strip():
+            raise Broken(f'the model {title} names no license')
+        size, hosts = 0, set()
+        for item in _objects(model, 'files'):
+            path = item.get('path')
+            if 'url' not in item:
+                if path not in shipped:
+                    raise Broken(f'the model {title}: {path} has no address and is not in the folder')
+                continue
+            host = _https_host(item['url'])
+            if not host:
+                raise Broken(f'the model {title}: {path} has no https address')
+            if not isinstance(item.get('size'), int) or isinstance(item['size'], bool) or item['size'] < 1:
+                raise Broken(f'the model {title}: {path} does not say its size')
+            if not isinstance(item.get('sha256'), str) or not SHA256.match(item['sha256']):
+                raise Broken(f'the model {title}: {path} has no SHA-256')
+            size += item['size']
+            hosts.add(host)
+        if not model.get('files'):
+            raise Broken(f'the model {title} lists no files')
+        kept = {key: model[key] for key in ('about', 'home', 'needs', 'memory') if model.get(key)}
+        found.append(dict(kept, id=model['id'], title=title, license=license_.strip(), size=size, hosts=sorted(hosts)))
+    return found
+
+
+def programs_of(manifest: dict) -> list:
+    """The programs of the user's computer the manifest talks to: the name of each, its port, and what for."""
+    found = []
+    for program in _objects(manifest, 'local'):
+        id_, title, port = program.get('id'), program.get('title'), program.get('port')
+        if not isinstance(id_, str) or not isinstance(title, str) or not isinstance(port, int):
+            raise Broken('a program of local has no id, no title or no port')
+        kept = {'about': program['about']} if program.get('about') else {}
+        found.append(dict(kept, id=id_, title=title, port=port, optional=program.get('optional') is True))
+    return found
+
+
 def check(gh, entry: dict, commit: str) -> dict:
     """What the index records of the extension at `commit`; raises Broken when it fails a check."""
-    manifest_item, count, total = None, 0, 0
-    for item in skills_bump.folder(gh, entry['repo'], commit, entry['path']):
+    tree = skills_bump.tree_of(gh, entry['repo'], commit, entry['path'])
+    manifest_item, copied, total = None, set(), 0
+    for item in skills_bump.files_of(gh, entry['repo'], tree):
         kind, mode, rel = item.get('type'), item.get('mode'), item.get('path') or ''
         if kind == 'commit':
             raise Broken(f'{rel} is a submodule')
@@ -127,14 +196,14 @@ def check(gh, entry: dict, commit: str) -> dict:
             raise Broken(f'{rel!r} is not a plain relative path')
         if any(part.startswith('.') for part in rel.split('/')):
             continue  # the app copies no dot file
-        count += 1
+        copied.add(rel)
         total += int(item.get('size') or 0)
         if rel == MANIFEST:
             manifest_item = item
     if manifest_item is None:
         raise Broken(f'there is no {MANIFEST} in the folder')
-    if count > MAX_FILES:
-        raise Broken(f'{count} files, over the app\'s limit of {MAX_FILES}')
+    if len(copied) > MAX_FILES:
+        raise Broken(f'{len(copied)} files, over the app\'s limit of {MAX_FILES}')
     if total > MAX_BYTES:
         raise Broken(f'{total >> 20} MB, over the app\'s limit of {MAX_BYTES >> 20} MB')
     if int(manifest_item.get('size') or 0) > MANIFEST_MAX:
@@ -154,16 +223,19 @@ def check(gh, entry: dict, commit: str) -> dict:
     name, about, version = manifest.get('name'), manifest.get('about'), manifest.get('version')
     if not isinstance(name, str) or not name.strip():
         raise Broken(f'{MANIFEST} has no name')
-    permissions = manifest.get('permissions') or {}
-    actions = manifest.get('actions') or {}
-    if not isinstance(permissions, dict) or not isinstance(actions, dict):
-        raise Broken(f'{MANIFEST}: permissions and actions are objects')
+    permissions, actions, tools = (manifest.get(key) or {} for key in ('permissions', 'actions', 'tools'))
+    if not all(isinstance(part, dict) for part in (permissions, actions, tools)):
+        raise Broken(f'{MANIFEST}: permissions, actions and tools are objects')
+    capabilities = manifest.get('capabilities') or []
+    if not isinstance(capabilities, list) or not all(isinstance(name, str) for name in capabilities):
+        raise Broken(f'{MANIFEST}: capabilities is a list of names')
     about = ' '.join(about.split()) if isinstance(about, str) else None
     if about and len(about) > ABOUT_MAX:
         about = about[:ABOUT_MAX - 1].rstrip() + '…'
     changes = sorted(k for k, a in actions.items() if isinstance(a, dict) and a.get('changes') is True)
     return {'name': name.strip()[:80], 'about': about, 'version': version if isinstance(version, str) else None,
-            'permissions': permissions, 'changes': changes}
+            'tree': tree, 'permissions': permissions, 'capabilities': capabilities, 'changes': changes,
+            'tools': len(tools), 'models': models_of(manifest, copied), 'local': programs_of(manifest)}
 
 
 def bump(gh, entry: dict) -> tuple:
@@ -181,6 +253,9 @@ def bump(gh, entry: dict) -> tuple:
         return 'error', entry, str(exc)
     except (KeyError, TypeError) as exc:
         return 'error', entry, f'an answer GitHub gave was not understood ({exc})'
+    # The version is left out: the same folder has the same one, and a new release of it is no news.
+    if entry.get('commit') and all(entry.get(key) == value for key, value in checked.items() if key != 'version'):
+        return 'unchanged', entry, f'newer commit {found["commit"][:12]}, same files'
     new = dict(entry, **checked, commit=found['commit'], updated=found['date'])
     if not new.get('version') and found['tag']:
         new['version'] = found['tag']
