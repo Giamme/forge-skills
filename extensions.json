@@ -62,6 +62,14 @@
       "local": [{"about": "Draws with the models and workflows you have there, instead of Imagine’s own model.", "id": "comfyui", "optional": true, "port": 8188, "title": "ComfyUI"}]
     },
     {
+      "id": "model",
+      "repo": "Giamme/forge",
+      "path": "dash/extensions/model",
+      "ref": "dev",
+      "license": "MIT",
+      "tags": ["3d", "glb", "models", "animation"]
+    },
+    {
       "id": "speak",
       "name": "Speak",
       "about": "Reads aloud, on this computer: say something and hear it, write a script for several voices and make sounds with captions of it, listen to a document, or have Forge say when a run has ended.",
