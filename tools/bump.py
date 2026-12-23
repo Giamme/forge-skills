@@ -99,8 +99,8 @@ def target(gh, entry: dict) -> dict:
     return {'commit': commit, 'date': date, 'tag': None}
 
 
-def folder(gh, repo: str, commit: str, path: str) -> list:
-    """The skill folder's entries at `commit`, recursively, as GitHub's tree API lists them."""
+def tree_of(gh, repo: str, commit: str, path: str) -> str:
+    """The git id of the folder `path` at `commit`: another one as soon as anything in the folder differs."""
     tree = gh.get(f'/repos/{repo}/git/commits/{commit}')['tree']['sha']
     if path != '.':
         for part in path.split('/'):
@@ -111,6 +111,11 @@ def folder(gh, repo: str, commit: str, path: str) -> list:
             if hit.get('type') != 'tree':
                 raise Broken(f'{path} is not a folder at {commit[:12]}')
             tree = hit['sha']
+    return tree
+
+
+def files_of(gh, repo: str, tree: str) -> list:
+    """What the folder with that git id holds, recursively, as GitHub's tree API lists it."""
     listing = gh.get(f'/repos/{repo}/git/trees/{tree}', {'recursive': '1'})
     if listing.get('truncated'):
         raise Broken('the folder has too many files for GitHub to list')
@@ -120,7 +125,7 @@ def folder(gh, repo: str, commit: str, path: str) -> list:
 def check(gh, entry: dict, commit: str) -> dict:
     """{files, description, version} of the skill at `commit`; raises Broken when it fails a check."""
     files, total = [], 0
-    for item in folder(gh, entry['repo'], commit, entry['path']):
+    for item in files_of(gh, entry['repo'], tree_of(gh, entry['repo'], commit, entry['path'])):
         kind, mode, rel = item.get('type'), item.get('mode'), item.get('path') or ''
         if kind == 'tree':
             continue

@@ -2,6 +2,14 @@
   "version": 1,
   "extensions": [
     {
+      "id": "ask-ollama",
+      "repo": "Giamme/forge",
+      "path": "dash/skills/forge-extension/examples/ask-ollama",
+      "ref": "dev",
+      "license": "MIT",
+      "tags": ["ollama", "local-model", "chat", "example"]
+    },
+    {
       "id": "branches",
       "name": "Branches",
       "about": "The picked project's branches, the newest first, with their last commit.",
@@ -15,6 +23,22 @@
       "updated": "2026-12-21",
       "permissions": {"programs": ["git"], "runs": "read"},
       "changes": []
+    },
+    {
+      "id": "imagine",
+      "repo": "Giamme/forge",
+      "path": "dash/extensions/imagine",
+      "ref": "dev",
+      "license": "MIT",
+      "tags": ["images", "pictures", "design", "local-model", "comfyui"]
+    },
+    {
+      "id": "speak",
+      "repo": "Giamme/forge",
+      "path": "dash/extensions/speak",
+      "ref": "dev",
+      "license": "MIT",
+      "tags": ["speech", "voice", "audio", "captions", "local-model"]
     },
     {
       "id": "tagger",
