@@ -169,13 +169,14 @@ def models_of(manifest: dict, shipped: set) -> list:
 
 
 def programs_of(manifest: dict) -> list:
-    """The programs of the user's computer the manifest talks to: the name and the port of each."""
+    """The programs of the user's computer the manifest talks to: the name of each, its port, and what for."""
     found = []
     for program in _objects(manifest, 'local'):
         id_, title, port = program.get('id'), program.get('title'), program.get('port')
         if not isinstance(id_, str) or not isinstance(title, str) or not isinstance(port, int):
             raise Broken('a program of local has no id, no title or no port')
-        found.append({'id': id_, 'title': title, 'port': port, 'optional': program.get('optional') is True})
+        kept = {'about': program['about']} if program.get('about') else {}
+        found.append(dict(kept, id=id_, title=title, port=port, optional=program.get('optional') is True))
     return found
 
 

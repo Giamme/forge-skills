@@ -99,6 +99,7 @@
       "properties": {
         "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$"},
         "title": {"type": "string", "minLength": 1, "maxLength": 40},
+        "about": {"type": "string", "maxLength": 300, "description": "What the extension uses it for."},
         "port": {"type": "integer", "minimum": 1024, "description": "The port it listens on where nobody changed it."},
         "optional": {"type": "boolean", "description": "The extension is useful without it."}
       }

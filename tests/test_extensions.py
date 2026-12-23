@@ -113,7 +113,7 @@ class BumpTests(unittest.TestCase):
         gh = github({'ext/notes/voices.json': b'{}', 'ext/notes/forge-extension.json': manifest(
             models=[model(), model(id='own', title='Its own', files=[{'path': 'voices.json'}])],
             local=[{'id': 'ollama', 'title': 'Ollama', 'port': 11434, 'probe': {}, 'calls': []},
-                   {'id': 'comfyui', 'title': 'ComfyUI', 'port': 8188, 'optional': True, 'probe': {}, 'calls': []}],
+                   {'id': 'comfyui', 'title': 'ComfyUI', 'about': 'Draws.', 'port': 8188, 'optional': True, 'probe': {}, 'calls': []}],
             tools={'say': {}, 'stop': {}}, capabilities=['sound'])})
         status, new, note = extensions.bump(gh, entry())
         self.assertEqual(status, 'pinned', note)
@@ -122,7 +122,7 @@ class BumpTests(unittest.TestCase):
             'hosts': ['cdn.example', 'models.example'], 'home': 'https://models.example/voices', 'needs': ['gpu'], 'memory': 512})
         self.assertEqual((new['models'][1]['size'], new['models'][1]['hosts']), (0, []))
         self.assertEqual(new['local'], [{'id': 'ollama', 'title': 'Ollama', 'port': 11434, 'optional': False},
-                                        {'id': 'comfyui', 'title': 'ComfyUI', 'port': 8188, 'optional': True}])
+                                        {'id': 'comfyui', 'title': 'ComfyUI', 'about': 'Draws.', 'port': 8188, 'optional': True}])
         self.assertEqual((new['tools'], new['capabilities']), (2, ['sound']))
         self.assertEqual(extensions.problems({'version': 1, 'extensions': [new]}), [])
 
