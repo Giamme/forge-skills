@@ -3,11 +3,23 @@
   "extensions": [
     {
       "id": "ask-ollama",
+      "name": "Ask Ollama",
+      "about": "Asks a model of Ollama, on this computer, and shows the answer as the model writes it.",
       "repo": "Giamme/forge",
       "path": "dash/skills/forge-extension/examples/ask-ollama",
       "ref": "dev",
       "license": "MIT",
-      "tags": ["ollama", "local-model", "chat", "example"]
+      "tags": ["ollama", "local-model", "chat", "example"],
+      "version": "0.1.0",
+      "commit": "669e4315e3373b1b3925ed292d8461cef1d7d36f",
+      "tree": "4aa265d12589cc1aa8dee46e15ecb28363d847a7",
+      "updated": "2026-12-23",
+      "permissions": {},
+      "capabilities": [],
+      "changes": [],
+      "tools": 0,
+      "models": [],
+      "local": [{"about": "Its models write the answers.", "id": "ollama", "optional": false, "port": 11434, "title": "Ollama"}]
     },
     {
       "id": "branches",
@@ -19,26 +31,55 @@
       "license": "MIT",
       "tags": ["git", "branches", "example"],
       "version": "0.1.0",
-      "commit": "58013b6211a3a519f8b1ecaef26a23fc49c33bfb",
-      "updated": "2026-12-21",
+      "commit": "669e4315e3373b1b3925ed292d8461cef1d7d36f",
+      "tree": "ee79d86fcb4c2fb57b28383be14b6baf4f0d96b2",
+      "updated": "2026-12-23",
       "permissions": {"programs": ["git"], "runs": "read"},
-      "changes": []
+      "capabilities": [],
+      "changes": [],
+      "tools": 0,
+      "models": [],
+      "local": []
     },
     {
       "id": "imagine",
+      "name": "Imagine",
+      "about": "Draws pictures from words, on this computer: with its own model or with ComfyUI. Keeps what it made, puts it into the project in the right shape and weight, and makes the project's own pictures lighter.",
       "repo": "Giamme/forge",
       "path": "dash/extensions/imagine",
       "ref": "dev",
       "license": "MIT",
-      "tags": ["images", "pictures", "design", "local-model", "comfyui"]
+      "tags": ["images", "pictures", "design", "local-model", "comfyui"],
+      "version": "0.1.0",
+      "commit": "669e4315e3373b1b3925ed292d8461cef1d7d36f",
+      "tree": "ebd7fa485f9c0c84ec6f9b623038b0417c79ccdc",
+      "updated": "2026-12-23",
+      "permissions": {"files": {"read": ["png", "jpg", "jpeg", "webp", "gif", "avif"], "write": ["png", "jpg", "jpeg", "webp"]}, "runs": "read"},
+      "capabilities": ["own-files", "large-files", "clipboard"],
+      "changes": [],
+      "tools": 14,
+      "models": [{"about": "Draws a picture of a million pixels from words in four steps, in some seconds on a recent graphics card. Nothing you write is sent anywhere.", "home": "https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit", "hosts": ["huggingface.co"], "id": "bonsai-image", "license": "Apache-2.0", "memory": 3900, "needs": ["gpu"], "size": 3867865900, "title": "Bonsai Image 4B"}],
+      "local": [{"about": "Draws with the models and workflows you have there, instead of Imagine’s own model.", "id": "comfyui", "optional": true, "port": 8188, "title": "ComfyUI"}]
     },
     {
       "id": "speak",
+      "name": "Speak",
+      "about": "Reads aloud, on this computer: say something and hear it, write a script for several voices and make sounds with captions of it, listen to a document, or have Forge say when a run has ended.",
       "repo": "Giamme/forge",
       "path": "dash/extensions/speak",
       "ref": "dev",
       "license": "MIT",
-      "tags": ["speech", "voice", "audio", "captions", "local-model"]
+      "tags": ["speech", "voice", "audio", "captions", "local-model"],
+      "version": "0.1.0",
+      "commit": "669e4315e3373b1b3925ed292d8461cef1d7d36f",
+      "tree": "9a03a053a5bd81255f0bdd624f1f80a8951802ec",
+      "updated": "2026-12-23",
+      "permissions": {"files": {"read": ["md", "txt", "mp3", "m4a"], "write": ["ogg", "wav", "vtt", "srt"]}, "folders": ["voice"], "runs": "read"},
+      "capabilities": ["wasm", "workers", "large-files", "sound"],
+      "changes": [],
+      "tools": 14,
+      "models": [{"about": "Ten voices that read English aloud on this computer, faster than one listens. Nothing you write is sent anywhere.", "home": "https://huggingface.co/KaleComputer/kale-tts-1-tiny", "hosts": ["cdn.jsdelivr.net", "huggingface.co"], "id": "kale", "license": "Apache-2.0", "memory": 512, "size": 111317953, "title": "Kale voices"}],
+      "local": []
     },
     {
       "id": "tagger",
@@ -50,10 +91,15 @@
       "license": "MIT",
       "tags": ["git", "tags", "release", "example"],
       "version": "0.1.0",
-      "commit": "58013b6211a3a519f8b1ecaef26a23fc49c33bfb",
-      "updated": "2026-12-21",
+      "commit": "669e4315e3373b1b3925ed292d8461cef1d7d36f",
+      "tree": "a69aecc641d82a7fa2178fb7915c426a73a4bdc7",
+      "updated": "2026-12-23",
       "permissions": {"programs": ["git"], "runs": "read"},
-      "changes": ["tag"]
+      "capabilities": [],
+      "changes": ["tag"],
+      "tools": 2,
+      "models": [],
+      "local": []
     }
   ]
 }
