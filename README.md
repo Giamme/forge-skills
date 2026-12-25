@@ -82,6 +82,9 @@ link or submodule, within the app's limits, and each model with a license and, f
 would fetch, an https address, a size and a SHA-256. It moves only when something in the extension's
 folder changed, so an entry may follow a busy branch without looking new every day.
 
+Forge's own entries have no `ref`: they follow forge's releases, not its `dev` branch, so that nobody is
+offered an extension that needs an app that is not out yet.
+
 [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-dashboard-extension) says how to add one.
 
 ## License
