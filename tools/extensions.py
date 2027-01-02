@@ -11,7 +11,8 @@ sorted ids, a safe path) and the committed format; --fix sorts and rewrites it, 
 
 bump moves an entry to the commit its ref (or the latest release, or the default branch) names now,
 once the extension's folder is another one there: commits elsewhere in the repository leave it alone.
-It checks the extension first: its forge-extension.json is version 1 with the entry's id, the folder
+It checks the extension first: its forge-extension.json has the entry's id and says for which version
+of the app's contract it is made, the folder
 holds no link or submodule and fits the app's limits, and every model it brings names its license and,
 for each file the app would fetch, an https address, a size and a SHA-256. It records what the app
 shows before an install: the manifest's name, about, version, permissions and capabilities, the actions
@@ -44,7 +45,7 @@ MAX_BYTES = 32 << 20
 MANIFEST_MAX = 256 << 10
 ABOUT_MAX = 500
 ORDER = ('id', 'name', 'about', 'repo', 'path', 'ref', 'homepage', 'license', 'tags', 'version', 'commit',
-         'tree', 'updated', 'permissions', 'capabilities', 'changes', 'tools', 'models', 'local')
+         'tree', 'updated', 'contract', 'permissions', 'capabilities', 'changes', 'tools', 'models', 'local')
 SHA256 = re.compile(r'^[0-9a-f]{64}$')
 
 Broken, NotFound, ApiError = skills_bump.Broken, skills_bump.NotFound, skills_bump.ApiError
@@ -216,8 +217,9 @@ def check(gh, entry: dict, commit: str) -> dict:
         raise Broken(f'{MANIFEST} is not JSON') from None
     if skillmeta.blob_sha1(data) != manifest_item['sha']:
         raise Broken(f'{MANIFEST} does not match its listed blob')
-    if not isinstance(manifest, dict) or manifest.get('forge_dash_extension') != 1:
-        raise Broken(f'{MANIFEST} is not version 1 of the extension format')
+    contract = manifest.get('forge_dash_extension') if isinstance(manifest, dict) else None
+    if type(contract) is not int or contract < 1:
+        raise Broken(f'{MANIFEST} does not say for which version of the contract it is made (forge_dash_extension)')
     if manifest.get('id') != entry['id']:
         raise Broken(f'{MANIFEST} names the extension {manifest.get("id")!r}, the entry {entry["id"]!r}')
     name, about, version = manifest.get('name'), manifest.get('about'), manifest.get('version')
@@ -233,7 +235,8 @@ def check(gh, entry: dict, commit: str) -> dict:
     if about and len(about) > ABOUT_MAX:
         about = about[:ABOUT_MAX - 1].rstrip() + '…'
     changes = sorted(k for k, a in actions.items() if isinstance(a, dict) and a.get('changes') is True)
-    return {'name': name.strip()[:80], 'about': about, 'version': version if isinstance(version, str) else None,
+    # Version 1 is what every app takes, and goes unsaid; of a later one an app that is older says that it needs a newer forge.
+    return {'name': name.strip()[:80], 'about': about, 'contract': contract if contract > 1 else None, 'version': version if isinstance(version, str) else None,
             'tree': tree, 'permissions': permissions, 'capabilities': capabilities, 'changes': changes,
             'tools': len(tools), 'models': models_of(manifest, copied), 'local': programs_of(manifest)}
 
@@ -257,6 +260,8 @@ def bump(gh, entry: dict) -> tuple:
     if entry.get('commit') and all(entry.get(key) == value for key, value in checked.items() if key != 'version'):
         return 'unchanged', entry, f'newer commit {found["commit"][:12]}, same files'
     new = dict(entry, **checked, commit=found['commit'], updated=found['date'])
+    if new['contract'] is None:
+        del new['contract']
     if not new.get('version') and found['tag']:
         new['version'] = found['tag']
     status = 'bumped' if entry.get('commit') else 'pinned'

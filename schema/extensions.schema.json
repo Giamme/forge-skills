@@ -53,6 +53,7 @@
           "description": "The folder's git id at the pinned commit. The entry moves when it is another one, not with every commit of the repository."
         },
         "updated": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "The pinned commit's date."},
+        "contract": {"type": "integer", "minimum": 2, "description": "The version of the app's extension contract that it is made for (forge_dash_extension), when that is later than 1."},
         "permissions": {"type": "object", "description": "The manifest's permissions at the pinned commit, as written there."},
         "capabilities": {
           "type": "array", "maxItems": 32, "items": {"type": "string", "maxLength": 64},

@@ -78,6 +78,13 @@
       "local": []
     },
     {
+      "id": "openspec",
+      "repo": "Giamme/forge",
+      "path": "dash/extensions/openspec",
+      "license": "MIT",
+      "tags": ["openspec", "specs", "planning", "review"]
+    },
+    {
       "id": "speak",
       "name": "Speak",
       "about": "Reads aloud, on this computer: say something and hear it, write a script for several voices and make sounds with captions of it, listen to a document, or have Forge say when a run has ended.",

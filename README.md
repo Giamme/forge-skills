@@ -73,14 +73,16 @@ pinned commit, which is what the app shows before an install:
 | `name`, `about`, `version` | as the manifest gives them |
 | `commit`, `updated`, `tree` | the pinned commit, its date, and the folder's git id there |
 | `permissions`, `capabilities`, `changes` | what it may read, run and reach, and the actions that change something |
+| `contract` | the version of the app's extension contract it is made for, when that is a later one than 1: an older forge then says that it needs a newer one |
 | `tools` | how many tools it has for AIs |
 | `models` | each model it runs on the user's computer: its `license`, its `size` in bytes and the `hosts` it is fetched from, once the user asks for it |
 | `local` | each program of the user's computer it talks to, such as Ollama, with its `port` |
 
-An entry is pinned only when its extension passes the check: version 1 of the format with that id, no
-link or submodule, within the app's limits, and each model with a license and, for every file the app
-would fetch, an https address, a size and a SHA-256. It moves only when something in the extension's
-folder changed, so an entry may follow a busy branch without looking new every day.
+An entry is pinned only when its extension passes the check: a manifest with that id and the version of
+the contract it is made for, no link or submodule, within the app's limits, and each model with a
+license and, for every file the app would fetch, an https address, a size and a SHA-256. It moves only
+when something in the extension's folder changed, so an entry may follow a busy branch without looking
+new every day.
 
 Forge's own entries have no `ref`: they follow forge's releases, not its `dev` branch, so that nobody is
 offered an extension that needs an app that is not out yet.

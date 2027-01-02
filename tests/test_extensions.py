@@ -91,6 +91,17 @@ class BumpTests(unittest.TestCase):
         self.assertEqual(extensions.problems({'version': 1, 'extensions': [new]}), [])
         self.assertEqual(extensions.bump(gh, new)[0], 'unchanged')
 
+    def test_the_index_says_which_version_of_the_contract_an_extension_needs(self):
+        first = {'ext/notes/forge-extension.json': manifest()}
+        _, old, _ = extensions.bump(github(first), entry())
+        self.assertNotIn('contract', old)  # every app takes version 1
+        status, new, _ = extensions.bump(github(first, {'ext/notes/forge-extension.json': manifest(forge_dash_extension=3)}), old)
+        self.assertEqual((status, new['contract']), ('bumped', 3))
+        self.assertEqual(extensions.problems({'version': 1, 'extensions': [new]}), [])
+        back = dict(new, commit=A2)
+        status, again, _ = extensions.bump(github(first), back)
+        self.assertEqual((status, 'contract' in again), ('bumped', False))
+
     def test_a_move_to_a_newer_commit(self):
         gh = github({'ext/notes/forge-extension.json': manifest()}, {'ext/notes/forge-extension.json': manifest(version='0.3.0')})
         status, new, _ = extensions.bump(gh, entry(commit=A1))
@@ -153,7 +164,8 @@ class BumpTests(unittest.TestCase):
             ({'ext/notes/index.html': b'x'}, 'no forge-extension.json'),
             ({'ext/notes/forge-extension.json': b'{nope'}, 'not JSON'),
             ({'ext/notes/forge-extension.json': manifest('other')}, "'other'"),
-            ({'ext/notes/forge-extension.json': manifest(forge_dash_extension=2)}, 'version 1'),
+            ({'ext/notes/forge-extension.json': manifest(forge_dash_extension=0)}, 'version of the contract'),
+            ({'ext/notes/forge-extension.json': manifest(forge_dash_extension='2')}, 'version of the contract'),
             ({'ext/notes/forge-extension.json': manifest(tools=['say'])}, 'tools are objects'),
             ({'ext/notes/forge-extension.json': manifest(capabilities='sound')}, 'capabilities is a list'),
             ({'ext/notes/forge-extension.json': manifest(local=[{'id': 'ollama', 'title': 'Ollama'}])}, 'no port'),
