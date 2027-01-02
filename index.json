@@ -53,7 +53,7 @@
       "harnesses": ["claude", "openclaude", "codex", "opencode", "antigravity", "grok"],
       "tags": ["design", "frontend", "ui"],
       "version": "4.13.24",
-      "commit": "37265fdcccc00d7bb52cb0dc897cb06a6fbb1130",
+      "commit": "3218a373c398ad857585bed1bf3c3ea86576fbc1",
       "updated": "2027-01-01",
       "files": [
         {"path": "SKILL.md", "size": 8352, "sha1": "1c8e97720336448eda99d0e0a7c07c1911393775"},
@@ -116,7 +116,7 @@
         {"path": "scripts/command-metadata.json", "size": 8318, "sha1": "4686bb6deea643493198bff1369bc2958b3909a7"},
         {"path": "scripts/data/font-index-failures.json", "size": 2437, "sha1": "1aca67220413ef163570c75405b444d7a27a32be"},
         {"path": "scripts/data/font-index.json", "size": 1100013, "sha1": "9d2029971df232a72ff6584d264c104490521742"},
-        {"path": "scripts/engine-checksums.txt", "size": 787, "sha1": "0ab6ce83ce06d4658ff8dcdb5ac6692643f19736"},
+        {"path": "scripts/engine-checksums.txt", "size": 787, "sha1": "0e6e6d90e8dec500187b5fae68965c3dccf458e1"},
         {"path": "scripts/impeccable", "size": 33487, "sha1": "ec4b1a2eafdd153e5ac0eefc2b10e20e9834a6b6", "exec": true},
         {"path": "scripts/impeccable.cmd", "size": 33001, "sha1": "cc9194df011fbc3951ae9f99116d09229e6d8301"},
         {"path": "scripts/live-browser-dom.js", "size": 12283, "sha1": "ef1ca8928111080ddb923da14c7827b7396a9e62"},
